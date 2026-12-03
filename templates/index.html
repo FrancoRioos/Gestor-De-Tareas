@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestor de Tareas y Proyectos</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <main class="contenedor">
+
+        
+            <header class="encabezado">
+
+                <h1>Gestor de Tareas y Proyectos</h1>
+
+                <p>
+                    Organizá tus pendientes, controlá tus fechas
+                    y avanzá a tu propio ritmo.
+                </p>
+            </header>
+      
+            
+                <nav class="navegacion">
+                    <a href="{{ url_for('inicio') }}"
+                    class="{% if request.endpoint == 'inicio' %}activo{% endif %}">
+                        Mis tareas
+                    </a>
+
+                    <a href="{{ url_for('agregar') }}"
+                    class="{% if request.endpoint == 'agregar' %}activo{% endif %}">
+                        Agregar tarea
+                    </a>
+
+                    <a href="{{ url_for('completadas') }}"
+                    class="{% if request.endpoint == 'completadas' %}activo{% endif %}">
+                        Tareas completadas
+                    </a>
+                </nav>
+
+      
+            <section class="resumen-tareas">
+                <article class="resumen-item">
+                    <span class="resumen-etiqueta">Pendientes</span>
+                    <strong>{{ total_pendientes }}</strong>
+                </article>
+
+                <article class="resumen-item resumen-vencidas">
+                    <span class="resumen-etiqueta">Vencidas</span>
+                    <strong>{{ total_vencidas }}</strong>
+                </article>
+
+                <article class="resumen-item resumen-completadas">
+                    <span class="resumen-etiqueta">Completadas</span>
+                    <strong>{{ total_completadas }}</strong>
+                </article>
+            </section>
+    
+
+    <section class="tarjeta listado-tareas">
+        <h2>Mis tareas</h2>
+              
+                <div class="filtros-tareas">
+                    <div class="filtro-grupo">
+                        <label for="filtroEstado">Estado:</label>
+
+                        <select id="filtroEstado">
+                            <option value="todas">Todas las pendientes</option>
+                            <option value="vencida">Vencidas</option>
+                            <option value="hoy">Vencen hoy</option>
+                            <option value="plazo">En plazo</option>
+                        </select>
+                    </div>
+
+                    <div class="filtro-grupo">
+                        <label for="filtroPrioridad">Prioridad:</label>
+
+                        <select id="filtroPrioridad">
+                            <option value="todas">Todas las prioridades</option>
+                            <option value="alta">Alta</option>
+                            <option value="media">Media</option>
+                            <option value="baja">Baja</option>
+                        </select>
+                    </div>
+                </div>
+
+                <form action="{{ url_for('completar_todas') }}" method="POST"
+                onsubmit="return confirm('¿Querés completar todas las tareas pendientes?');">
+                <button type="submit" class="btn-completar-todas">
+                    Completar todas las tareas
+                </button>
+            </form>
+
+            &nbsp;
+        
+                {% if tareas %}
+                    {% for tarea in tareas %}
+
+                        <article
+                            class="tarea-item"
+                            data-estado="{% if tarea['fecha_vencimiento'] and tarea['fecha_vencimiento'] < hoy %}vencida{% elif tarea['fecha_vencimiento'] == hoy %}hoy{% elif tarea['fecha_vencimiento'] and tarea['fecha_vencimiento'] > hoy %}plazo{% else %}sin-fecha{% endif %}"
+                        >
+                            <h3>{{ tarea['titulo'] }}</h3>
+
+                            <span class="prioridad prioridad-{{ tarea['prioridad'] | lower }}">
+                                Prioridad: {{ tarea['prioridad'] }}
+                            </span>
+
+                            <p>{{ tarea['descripcion'] or 'Sin descripción' }}</p>
+
+                            <div class="datos-tarea">
+                                <p>
+                                    <strong>Fecha de asignación:</strong>
+                                    {{ tarea['fecha_asignacion'] }}
+                                </p>
+
+                                <p>
+                                    <strong>Fecha de vencimiento:</strong>
+
+                                    {% if tarea['fecha_vencimiento'] %}
+                                        {% if tarea['fecha_vencimiento'] < hoy %}
+                                            <span class="fecha-vencida">
+                                                {{ tarea['fecha_vencimiento'] }}
+                                            </span>
+                                            <span class="estado-vencida">Vencida</span>
+                                        {% elif tarea['fecha_vencimiento'] == hoy %}
+                                            {{ tarea['fecha_vencimiento'] }}
+                                            <span class="estado-hoy">Vence hoy</span>
+                                        {% else %}
+                                            {{ tarea['fecha_vencimiento'] }}
+                                            <span class="estado-en-plazo">En plazo</span>
+                                        {% endif %}
+                                    {% else %}
+                                        Sin fecha
+                                    {% endif %}
+                                </p>
+                            </div>
+
+                            <form action="{{ url_for('completar', tarea_id=tarea['id']) }}" method="POST">
+                                
+                                    
+                                <div class="acciones-tarea">
+
+                                    <a
+                                        href="{{ url_for('editar', tarea_id=tarea['id']) }}"
+                                        class="boton-editar"
+                                    >
+                                        Editar
+                                    </a>
+
+                                    <form
+                                        action="{{ url_for('completar', tarea_id=tarea['id']) }}"
+                                        method="POST"
+                                    >
+                                        <button type="submit">
+                                            Completar tarea
+                                        </button>
+                                    </form>
+
+                                    <form
+                                        action="{{ url_for('eliminar', tarea_id=tarea['id']) }}"
+                                        method="POST"
+                                        onsubmit="return confirm('¿Seguro que querés eliminar esta tarea? Esta acción no se puede deshacer.');"
+                                    >
+                                        <button type="submit" class="boton-eliminar">
+                                            Eliminar
+                                        </button>
+                                    </form>
+
+                                </div>
+
+
+                            </form>
+
+                        </article>
+
+                    {% endfor %}
+                
+                        {% else %}
+                            <div class="estado-vacio" id="estadoVacio">
+                                <span class="estado-vacio-icono">✅</span>
+                                <h3>¡Todo al día!</h3>
+                                <p>No tenés tareas pendientes en este momento😀</p>
+                            </div>
+                        {% endif %}
+
+                        <div class="estado-sin-resultados" id="estadoSinResultados" hidden>
+                            <h3>No encontramos tareas</h3>
+                            <p>No hay tareas que coincidan con los filtros seleccionados.</p>
+                        </div>
+
+
+    </section>
+
+    </main>
+      
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+</html>
+

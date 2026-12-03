@@ -1,0 +1,101 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agregar tarea | Gestor de Tareas</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <main class="contenedor">
+
+        <header class="encabezado">
+            <h1>Nueva Tarea</h1>
+            <p>Organizá tus actividades paso a paso.</p>
+        </header>
+
+        
+            <nav class="navegacion">
+                <a href="{{ url_for('inicio') }}"
+                class="{% if request.endpoint == 'inicio' %}activo{% endif %}">
+                    Mis tareas
+                </a>
+
+                <a href="{{ url_for('agregar') }}"
+                class="{% if request.endpoint == 'agregar' %}activo{% endif %}">
+                    Agregar tarea
+                </a>
+
+                <a href="{{ url_for('completadas') }}"
+                class="{% if request.endpoint == 'completadas' %}activo{% endif %}">
+                    Tareas completadas
+                </a>
+            </nav>
+
+
+        <section class="tarjeta">
+            <h2>Detalles de la tarea</h2>
+
+            <form action="{{ url_for('agregar') }}" method="POST">
+
+                <div class="campo">
+                    <label for="titulo">Nombre de la tarea</label>
+                    <input
+                        type="text"
+                        id="titulo"
+                        name="titulo"
+                        placeholder="Ej.: Estudiar Python"
+                        required
+                    >
+                </div>
+
+                <div class="campo">
+                    <label for="descripcion">Descripción</label>
+                    <textarea
+                        id="descripcion"
+                        name="descripcion"
+                        placeholder="Escribí los detalles de la tarea"
+                        rows="4"
+                    ></textarea>
+                </div>
+
+                <div class="campo">
+                    <label for="fecha_asignacion">Fecha de asignación</label>
+                    <input
+                        type="date"
+                        id="fecha_asignacion"
+                        name="fecha_asignacion"
+                        required
+                    >
+                </div>
+
+                <div class="campo">
+                    <label for="fecha">Fecha de vencimiento</label>
+                    <input
+                        type="date"
+                        id="fecha"
+                        name="fecha"
+                    >
+                </div>
+
+                <div class="campo">
+                    <label for="prioridad">Prioridad de la tarea</label>
+                    <select id="prioridad" name="prioridad" required>
+                        <option value="Alta">Alta</option>
+                        <option value="Media" selected>Media</option>
+                        <option value="Baja">Baja</option>
+                    </select>
+                </div>
+
+                <button type="submit">Agregar tarea</button>
+
+            </form>
+        </section>
+
+    </main>
+
+</body>
+</html>

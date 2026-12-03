@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar tarea | Gestor de Tareas</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <main class="contenedor">
+
+        <header class="encabezado">
+            <h1>Editar tarea</h1>
+            <p>Modificá los datos de tu tarea.</p>
+        </header>
+
+        <section class="tarjeta">
+            <form action="{{ url_for('editar', tarea_id=tarea['id']) }}" method="POST">
+
+                <div class="campo">
+                    <label for="titulo">Nombre de la tarea</label>
+                    <input
+                        type="text"
+                        id="titulo"
+                        name="titulo"
+                        value="{{ tarea['titulo'] }}"
+                        required
+                    >
+                </div>
+
+                <div class="campo">
+                    <label for="descripcion">Descripción</label>
+                    <textarea
+                        id="descripcion"
+                        name="descripcion"
+                        rows="4"
+                    >{{ tarea['descripcion'] or '' }}</textarea>
+                </div>
+
+                <div class="campo">
+                    <label for="fecha_asignacion">Fecha de asignación</label>
+                    <input
+                        type="date"
+                        id="fecha_asignacion"
+                        name="fecha_asignacion"
+                        value="{{ tarea['fecha_asignacion'] }}"
+                        required
+                    >
+                </div>
+
+                <div class="campo">
+                    <label for="fecha">Fecha de vencimiento</label>
+                    <input
+                        type="date"
+                        id="fecha"
+                        name="fecha"
+                        value="{{ tarea['fecha_vencimiento'] or '' }}"
+                    >
+                </div>
+
+                <div class="campo">
+                    <label for="prioridad">Prioridad</label>
+                    <select id="prioridad" name="prioridad" required>
+                        <option value="Alta"
+                            {% if tarea['prioridad'] == 'Alta' %}selected{% endif %}>
+                            Alta
+                        </option>
+
+                        <option value="Media"
+                            {% if tarea['prioridad'] == 'Media' %}selected{% endif %}>
+                            Media
+                        </option>
+
+                        <option value="Baja"
+                            {% if tarea['prioridad'] == 'Baja' %}selected{% endif %}>
+                            Baja
+                        </option>
+                    </select>
+                </div>
+
+                <button type="submit">Guardar cambios</button>
+                
+                
+                <a href="{{ url_for('inicio') }}" class="boton-cancelar">
+                    <span aria-hidden="true">🚫</span>
+                    Cancelar
+                </a>
+
+
+            </form>
+        </section>
+
+    </main>
+
+</body>
+</html>

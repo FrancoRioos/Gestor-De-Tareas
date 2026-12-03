@@ -1,0 +1,116 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Tareas completadas | Gestor de Tareas</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+</head>
+<body>
+
+    <main class="contenedor">
+
+        <header class="encabezado">
+            <h1>Tareas completadas</h1>
+            <p>Un registro de todo lo que ya lograste terminar.</p>
+        </header>
+
+            
+                <nav class="navegacion">
+                    <a href="{{ url_for('inicio') }}"
+                    class="{% if request.endpoint == 'inicio' %}activo{% endif %}">
+                        Mis tareas
+                    </a>
+
+                    <a href="{{ url_for('agregar') }}"
+                    class="{% if request.endpoint == 'agregar' %}activo{% endif %}">
+                        Agregar tarea
+                    </a>
+
+                    <a href="{{ url_for('completadas') }}"
+                    class="{% if request.endpoint == 'completadas' %}activo{% endif %}">
+                        Tareas completadas
+                    </a>
+                </nav>
+
+        
+        <section class="tarjeta">
+            <h2>Historial de tareas</h2>
+
+            <form action="{{ url_for('eliminar_completadas') }}" method="POST"
+            onsubmit="return confirm('¿Estás seguro de que querés eliminar todas las tareas completadas? Esta acción no se puede deshacer.');">
+            <button type="submit" class="btn-eliminar-completadas">
+                Eliminar todas las tareas completadas
+            </button>
+        </form>
+
+            {% if tareas_completadas %}
+
+                <div class="listado-tareas">
+
+                    {% for tarea in tareas_completadas %}
+
+                        <article class="tarea-item tarea-terminada">
+
+                            <h3>{{ tarea["titulo"] }}</h3>
+
+                            {% if tarea["descripcion"] %}
+                                <p>{{ tarea["descripcion"] }}</p>
+                            {% endif %}
+
+                            <div class="datos-tarea">
+                                <p>
+                                    <strong>Asignada:</strong>
+                                    {{ tarea["fecha_asignacion"] }}
+                                </p>
+
+                                {% if tarea["fecha_vencimiento"] %}
+                                    <p>
+                                        <strong>Vencimiento:</strong>
+                                        {{ tarea["fecha_vencimiento"] }}
+                                    </p>
+                                {% endif %}
+                            </div>
+
+                            <span class="estado-completada">
+                                Completada
+                            </span>
+
+                            <div class="acciones-tarea">
+                                <form
+                                    action="{{ url_for('eliminar', tarea_id=tarea['id']) }}"
+                                    method="POST"
+                                    onsubmit="return confirm('¿Querés eliminar esta tarea definitivamente?');"
+                                >
+                                    <button
+                                        type="submit"
+                                        class="boton-eliminar"
+                                    >
+                                        Eliminar
+                                    </button>
+                                </form>
+                            </div>
+
+                        </article>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+                &nbsp;
+                <p>Todavía no hay tareas completadas👌</p>
+
+            {% endif %}
+        </section>
+
+    </main>
+
+</body>
+</html>
